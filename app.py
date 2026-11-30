@@ -1,4 +1,4 @@
-import base64, json
+import base64, json,time
 from datetime import datetime, timedelta
 
 import pandas as pd
@@ -63,7 +63,7 @@ Use "" or 0 when a value is missing. Do not guess."""
 
     
 
-
+import time
 def extract(b, mime):
   body = {
       "contents": [{
