@@ -61,7 +61,7 @@ The supplier is the SELLER who issued the invoice (top of the page), NOT the buy
 Use "" or 0 when a value is missing. Do not guess."""
 
 
-    import time
+    
 
 
 def extract(b, mime):
