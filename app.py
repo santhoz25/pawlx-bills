@@ -60,14 +60,40 @@ PROMPT = """You read Indian GST tax invoices. Return ONLY JSON:
 The supplier is the SELLER who issued the invoice (top of the page), NOT the buyer/consignee.
 Use "" or 0 when a value is missing. Do not guess."""
 
+
+    import time
+
+
 def extract(b, mime):
-    body = {"contents": [{"parts": [{"text": PROMPT},
-            {"inline_data": {"mime_type": mime, "data": base64.b64encode(b).decode()}}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+  body = {
+      "contents": [{
+          "parts": [
+              {"text": PROMPT},
+              {
+                  "inline_data": {
+                      "mime_type": mime,
+                      "data": base64.b64encode(b).decode(),
+                  }
+              },
+          ]
+      }],
+      "generationConfig": {
+          "responseMimeType": "application/json",
+          "temperature": 0,
+      },
+  }
+  for attempt in range(3):
     r = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
-        params={"key": S["GEMINI_API_KEY"]}, json=body, timeout=120)
-    r.raise_for_status()
+        params={"key": S["GEMINI_API_KEY"]},
+        json=body,
+        timeout=120,
+    )
+    if r.status_code in (429, 503) and attempt < 2:
+      time.sleep(2 * (attempt + 1))
+      continue
+    if not r.ok:
+      raise RuntimeError(f"{r.status_code}: {r.text[:700]}")
     return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
 
 # ---------- UI ----------
