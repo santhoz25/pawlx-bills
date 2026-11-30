@@ -10,7 +10,7 @@ S = st.secrets
 ERP = S["ERP_URL"].rstrip("/")
 HDR = {"Authorization": f"token {S['ERP_API_KEY']}:{S['ERP_API_SECRET']}"}
 COMPANY = S["COMPANY_NAME"]
-MODEL = S.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = S.get("GEMINI_MODEL", "gemini-3.8-flash")
 ss = st.session_state
 ss.setdefault("step", 0)
 ss.setdefault("bid", 0)
